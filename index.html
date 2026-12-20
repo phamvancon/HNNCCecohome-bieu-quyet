@@ -324,7 +324,7 @@
                             <i class="fa-solid fa-check-to-slot text-emerald-600"></i>
                             Nội Dung &amp; Biểu Quyết Hội Nghị 2026
                         </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Gồm 11 nội dung tờ trình quan trọng. Yêu cầu xác thực thông tin cư dân và cổng biểu quyết đang mở.</p>
+                        <p id="votingSubtitleText" class="text-xs sm:text-sm text-slate-500 mt-1">Gồm 11 nội dung tờ trình quan trọng. Yêu cầu xác thực thông tin cư dân và cổng biểu quyết đang mở.</p>
                     </div>
                     <span id="votingStatusPill" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 self-start">
                         <i class="fa-solid fa-lock mr-1"></i> Đang Tạm Khóa
@@ -376,8 +376,22 @@
                     </div>
                     <h3 class="text-lg sm:text-xl font-black">Cổng Biểu Quyết Đang Tạm Khóa</h3>
                     <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                        Nội dung 11 mục biểu quyết sẽ được Đoàn Chủ Tịch / Ban Quản Trị mở khóa trực tuyến khi Hội nghị chính thức thông qua các tờ trình. Cư dân vui lòng chờ thông báo tại Hội trường hoặc thực hiện Đánh giá BQL trong thời gian chờ.
+                        Chức năng bỏ phiếu sẽ được Đoàn Chủ Tịch / Ban Quản Trị mở khóa trực tuyến khi Hội nghị chính thức thông qua các tờ trình. Trong thời gian chờ, Quý Cư dân có thể theo dõi trước toàn bộ nội dung và tài liệu đính kèm bên dưới.
                     </p>
+                </div>
+
+                <!-- Read-only Agenda & Documents Preview (Visible to Residents when Voting is Locked) -->
+                <div id="votingPreviewDocsSection" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-folder-open text-emerald-600"></i>
+                            Nội Dung &amp; Tài Liệu Tờ Trình Để Cư Dân Theo Dõi Trước
+                        </h3>
+                        <span id="votingPreviewCountBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">0 nội dung</span>
+                    </div>
+                    <div id="votingPreviewDocsList" class="space-y-3">
+                        <!-- Rendered dynamically -->
+                    </div>
                 </div>
 
                 <!-- Voting 11 Items Container (Shown when Admin opens gate) -->
@@ -784,6 +798,60 @@
                         <button type="button" onclick="setVotingGate(false)" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
                             <i class="fa-solid fa-lock mr-1"></i> Tạm Khóa Cổng
                         </button>
+                    </div>
+                </div>
+
+                <!-- Deep Voting Content & Document Attachments Manager -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-file-circle-check text-emerald-600"></i>
+                                Tùy Chỉnh Chuyên Sâu Nội Dung &amp; Tài Liệu Biểu Quyết
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Thêm, sửa, xóa, sắp xếp thứ tự các tờ trình và đính kèm file tài liệu (PDF, Word, Excel, Ảnh hoặc Link) để cư dân theo dõi trực tiếp.</p>
+                        </div>
+                        <button type="button" onclick="resetDefaultVotingItems()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Mặc Định (11 Mục)
+                        </button>
+                    </div>
+
+                    <form id="adminVotingItemForm" onsubmit="handleSaveAdminVotingItem(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <input type="hidden" id="voteItemEditId" />
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu Đề Nội Dung Biểu Quyết (*)</label>
+                            <input id="voteItemTitleInput" type="text" required placeholder="VD: Thông qua Báo cáo quyết toán thu - chi Quỹ bảo trì năm 2025..."
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mô Tả Chi Tiết / Tóm Tắt Tờ Trình (Hiển thị cho Cư dân theo dõi)</label>
+                            <textarea id="voteItemDetailInput" rows="2" placeholder="Nhập nội dung tóm tắt, số liệu chính hoặc lưu ý quan trọng của tờ trình..."
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tải Lên File Tài Liệu Đính Kèm (PDF, Word, Excel, Ảnh)</label>
+                            <input id="voteItemFileInput" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/jpeg,image/png,image/webp"
+                                class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-900 file:font-bold" />
+                            <div id="voteItemCurrentFileBox" class="hidden mt-1.5 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900">
+                                <span id="voteItemCurrentFileName" class="truncate"></span>
+                                <button type="button" onclick="removeEditVotingAttachment()" class="text-rose-600 hover:underline shrink-0">Gỡ file</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hoặc Dán Link Tài Liệu Online (Google Drive / PDF URL)</label>
+                            <input id="voteItemLinkInput" type="url" placeholder="https://..."
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+                        </div>
+                        <div class="md:col-span-2 flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="resetAdminVotingItemForm()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Làm Mới</button>
+                            <button type="submit" id="btnSaveVotingItem" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                                <i class="fa-solid fa-plus mr-1"></i> Thêm Nội Dung Biểu Quyết
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="adminVotingItemsList" class="space-y-2.5">
+                        <!-- Rendered dynamically -->
                     </div>
                 </div>
 
@@ -1227,30 +1295,57 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Số Điện Thoại</label>
-                        <input id="editCandPhone" type="tel" oninput="autoConvertPhoneInput(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="editCandPhone" type="tel" oninput="autoConvertPhoneInput(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Chuyên Môn / Vai Trò</label>
-                        <input id="editCandRole" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nghề Nghiệp / Chuyên Môn</label>
+                        <input id="editCandRole" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Đổi Ảnh Chân Dung Mới (Tùy chọn)</label>
-                    <input id="editCandPhoto" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-100 file:text-sky-900 file:font-bold" />
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Đổi Ảnh Chân Dung (Tùy chọn)</label>
+                    <input id="editCandPhoto" type="file" accept="image/jpeg,image/png,image/webp"
+                        class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-50 file:text-sky-700 file:font-bold" />
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Chương Trình Hành Động</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Chương Trình Hành Động &amp; Kinh Nghiệm</label>
                     <textarea id="editCandBio" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeEditCandidateModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Hủy</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Lưu Cập Nhật</button>
+                    <button type="button" onclick="closeEditCandidateModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">Lưu Thay Đổi</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 4. Toast Notification -->
+    <!-- 4. Document Preview Modal (For Residents & Admin) -->
+    <div id="docPreviewModal" style="display:none;" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-slate-50">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-extrabold uppercase text-emerald-700">Tài Liệu Tờ Trình Hội Nghị 2026</div>
+                    <h3 id="docPreviewTitle" class="text-sm sm:text-base font-black text-slate-900 truncate">Xem Tài Liệu</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="docPreviewDownloadBtn" href="#" download class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Tải Về
+                    </a>
+                    <a id="docPreviewNewTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold hidden sm:inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i> Mở Mới
+                    </a>
+                    <button type="button" onclick="closeDocumentPreviewModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="docPreviewBody" class="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center min-h-[320px]">
+                <!-- Dynamic preview iframe / image / fallback -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Toast Notification -->
     <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[9998] w-[92%] max-w-md pointer-events-none space-y-2"></div>
 
     <!-- ================================================================== -->
@@ -1277,6 +1372,7 @@
         const DELETED_INC_IDS_KEY = 'ecohome_inc_deleted_ids';
         const DELETED_QA_IDS_KEY = 'ecohome_qa_deleted_ids';
         const MASTER_SYNC_TS_KEY = 'ecohome_master_sync_ts';
+        const VOTING_ITEMS_LS_KEY = 'ecohome_voting_items_2026';
 
         const DEFAULT_EVAL_CRITERIA = [
             { id: 'crit_1', title: '1. An Ninh, Trật Tự & Kiểm Soát Ra Vào', desc: 'Bảo vệ tuần tra 24/7, kiểm soát khách ra vào, quản lý bãi đỗ xe trật tự, an toàn tài sản.' },
@@ -1287,7 +1383,7 @@
             { id: 'crit_6', title: '6. Phối Hợp BQT & Cộng Đồng Cư Dân', desc: 'Thực hiện nghiêm túc nghị quyết Hội nghị, phối hợp tốt với Ban Quản Trị trong các hoạt động chung.' }
         ];
 
-        const VOTING_ITEMS = [
+        const DEFAULT_VOTING_ITEMS = [
             'Thông qua Quy chế tổ chức Hội nghị Nhà chung cư thường niên năm 2026.',
             'Thông qua Báo cáo hoạt động của Ban Quản Trị năm 2025 và kế hoạch năm 2026.',
             'Thông qua Báo cáo quyết toán thu - chi Quỹ bảo trì & Quỹ quản lý vận hành năm 2025.',
@@ -1299,7 +1395,15 @@
             'Thông qua Phương án khai thác phần diện tích sử dụng chung tăng nguồn thu cho Quỹ bảo trì.',
             'Thông qua Mức thù lao và kinh phí hoạt động của Ban Quản Trị năm 2026.',
             'Thông qua Chủ trương chuẩn bị nhân sự bầu Ban Quản Trị nhiệm kỳ 2027 - 2030.'
-        ];
+        ].map((title, idx) => ({
+            id: `vote_default_${idx + 1}`,
+            title,
+            detail: '',
+            attachmentName: '',
+            attachmentUrl: '',
+            attachmentType: '',
+            updatedAt: '2026-01-01T00:00:00.000Z'
+        }));
 
         const DEFAULT_RESIDENTS = [
             { room: 'B10716', owner: 'Chủ Sở Hữu Căn B10716', phone: '0934011365', phones: ['0934011365'], area: 70.0 },
@@ -1341,6 +1445,8 @@
             attendance: { attended: 0, totalUnits: 650, pct: 0 },
             residentsList: [],
             evalCriteria: [],
+            votingItems: [],
+            votingEditRemovedFile: false,
             currentRatings: {},
             evaluations: [],
             incumbentBQT: [],
@@ -1764,6 +1870,7 @@
                 candidates: state.candidates,
                 incumbentBQT: state.incumbentBQT,
                 evalCriteria: state.evalCriteria,
+                votingItems: state.votingItems,
                 navConfig: state.navConfig,
                 votingOpen: state.votingOpen === true,
                 attendance: state.attendance,
@@ -1812,6 +1919,11 @@
             if (Array.isArray(masterData.evalCriteria) && masterData.evalCriteria.length > 0) {
                 state.evalCriteria = masterData.evalCriteria;
                 safeLocalStorageSet('ecohome_eval_criteria', state.evalCriteria);
+            }
+            if (Array.isArray(masterData.votingItems) && masterData.votingItems.length > 0) {
+                state.votingItems = masterData.votingItems;
+                safeLocalStorageSet(VOTING_ITEMS_LS_KEY, state.votingItems);
+                saveToIndexedDB('evalStore', 'voting_items_list', state.votingItems).catch(() => {});
             }
             if (masterData.navConfig && typeof masterData.navConfig === 'object') {
                 state.navConfig = { ...state.navConfig, ...masterData.navConfig };
@@ -1933,45 +2045,58 @@
         };
 
         // ====================================================================
-        // 5. NAVIGATION, MODALS & ADMIN AUTH
+        // 5. NAVIGATION, MOBILE MENU & ADMIN AUTHENTICATION
         // ====================================================================
-        window.toggleMobileMenu = function(forceState) {
-            const drawer = document.getElementById('mobileMenuDrawer');
-            if (!drawer) return;
-            if (typeof forceState === 'boolean') drawer.classList.toggle('hidden', !forceState);
-            else drawer.classList.toggle('hidden');
-        };
-
         window.switchTab = function(tabName) {
-            if (tabName === 'admin' && !state.isAdminAuthenticated) {
+            const validTabs = ['home', 'voting', 'evaluation', 'candidates', 'qa', 'admin'];
+            const target = validTabs.includes(tabName) ? tabName : 'home';
+            if (target === 'admin' && !state.isAdminAuthenticated) {
                 showAdminPINPrompt();
                 return;
             }
-            state.activeTab = tabName;
-            document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-            const target = document.getElementById(`view-${tabName}`);
-            if (target) target.classList.add('active');
+            state.activeTab = target;
+            document.querySelectorAll('.tab-view').forEach(sec => sec.classList.remove('active'));
+            const activeSection = document.getElementById(`view-${target}`);
+            if (activeSection) activeSection.classList.add('active');
 
             document.querySelectorAll('.nav-pill').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.nav === tabName);
+                btn.classList.toggle('active', btn.dataset.nav === target);
             });
+
+            if (target === 'admin') renderAdminAll();
+            if (target === 'home') renderHomeEvalAnalytics();
+            if (target === 'candidates') { renderIncumbentBQT(); renderCandidates(); }
+            if (target === 'voting') { updateVotingGateUI(); renderVotingItems(); }
+            if (target === 'qa') renderQA();
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.goToDefaultHome = function() {
-            switchTab(state.navConfig?.defaultHome || 'home');
+            const def = state.navConfig?.defaultHome || 'home';
+            switchTab(def);
+        };
+
+        window.toggleMobileMenu = function(forceState) {
+            const drawer = document.getElementById('mobileMenuDrawer');
+            if (!drawer) return;
+            if (typeof forceState === 'boolean') {
+                drawer.classList.toggle('hidden', !forceState);
+            } else {
+                drawer.classList.toggle('hidden');
+            }
         };
 
         window.showAdminPINPrompt = function() {
             if (state.isAdminAuthenticated) {
                 switchTab('admin');
-                renderAdminAll();
                 return;
             }
             const modal = document.getElementById('adminPinModal');
             const input = document.getElementById('adminPinInput');
+            if (input) input.value = '';
             if (modal) modal.style.display = 'flex';
-            if (input) { input.value = ''; setTimeout(() => input.focus(), 60); }
+            setTimeout(() => input?.focus(), 60);
         };
 
         window.closeAdminPINModal = function() {
@@ -1980,7 +2105,7 @@
         };
 
         window.checkAdminPIN = function() {
-            const val = document.getElementById('adminPinInput')?.value.trim();
+            const val = (document.getElementById('adminPinInput')?.value || '').trim();
             if (val === ADMIN_PIN) {
                 state.isAdminAuthenticated = true;
                 closeAdminPINModal();
@@ -1988,214 +2113,198 @@
                 renderAdminAll();
                 showToast('Đăng nhập Ban Quản Trị thành công!', 'success');
             } else {
-                showToast('Mã PIN không chính xác!', 'error');
+                showToast('Mã PIN quản trị không chính xác!', 'error');
             }
         };
 
         window.logoutAdmin = function() {
             state.isAdminAuthenticated = false;
-            switchTab('home');
-            showToast('Đã thoát phiên Quản trị BQT.', 'info');
+            showToast('Đã thoát phiên Quản Trị BQT.', 'info');
+            goToDefaultHome();
         };
 
-        window.switchAdminSubTab = function(subName) {
-            state.activeAdminSubTab = subName;
-            document.querySelectorAll('.admin-subpanel').forEach(el => el.classList.add('hidden'));
-            const panel = document.getElementById(`adminSubPanel-${subName}`);
-            if (panel) panel.classList.remove('hidden');
+        window.switchAdminSubTab = function(subTab) {
+            state.activeAdminSubTab = subTab;
             document.querySelectorAll('.admin-subtab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.adminSubtab === subName);
+                btn.classList.toggle('active', btn.dataset.adminSubtab === subTab);
             });
+            document.querySelectorAll('.admin-subpanel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `adminSubPanel-${subTab}`);
+            });
+            if (subTab === 'residents') renderAdminResidentTable();
+            if (subTab === 'candidates') { renderIncumbentBQT(); renderAdminCandidatesTable(); }
+            if (subTab === 'evaluation') { renderAdminCriteriaList(); renderAdminEvalTable(); renderAdminQAList(); }
+            if (subTab === 'config') { updateVotingGateUI(); renderAdminVotingItemsList(); }
         };
 
         // ====================================================================
-        // 6. UNIFIED RESIDENT VERIFICATION (SYNCED ACROSS ALL 3 TABS)
+        // 6. UNIFIED RESIDENT VERIFICATION (VOTING, EVALUATION, CANDIDATES)
         // ====================================================================
-        function verifyResidentCredentials(roomInputVal, phoneInputVal) {
-            const rawRoom = String(roomInputVal || '').trim().toUpperCase();
-            const phone = normalizePhone(phoneInputVal);
-            if (!rawRoom || rawRoom.length < 2) {
-                showToast('Vui lòng nhập Mã Căn Hộ hợp lệ (VD: B10716 hoặc A-08.15)!', 'error');
+        function verifyResidentCredentials(roomRaw, phoneRaw) {
+            const room = String(roomRaw || '').trim().toUpperCase();
+            const phone = normalizePhone(phoneRaw);
+            if (!room || room.length < 2) {
+                showToast('Vui lòng nhập Mã Căn Hộ hợp lệ!', 'error');
                 return null;
             }
-            if (phone.length < 9) {
-                showToast('Vui lòng nhập Số Điện Thoại hợp lệ (9-10 chữ số)!', 'error');
+            if (!phone || phone.length < 9) {
+                showToast('Vui lòng nhập Số Điện Thoại hợp lệ (9-11 số)!', 'error');
                 return null;
             }
 
-            let matched = state.residentsList.find(r => isRoomMatch(r.room, rawRoom));
-            if (matched) {
-                if (!isPhoneMatch(phone, matched)) {
-                    showToast(`Số điện thoại chưa khớp với hồ sơ căn ${matched.room}!`, 'error');
+            let resident = state.residentsList.find(r => isRoomMatch(r.room, room));
+            if (resident) {
+                if (!isPhoneMatch(phone, resident)) {
+                    showToast(`Số điện thoại không khớp với căn hộ ${resident.room}!`, 'error');
                     return null;
                 }
-                return { room: matched.room, owner: matched.owner || `Chủ Sở Hữu ${matched.room}`, phone, area: matched.area || 70.0 };
+            } else {
+                // Auto-register fallback so residents on any device are never blocked
+                resident = {
+                    room,
+                    owner: `Chủ Sở Hữu Căn ${room}`,
+                    phone,
+                    phones: [phone],
+                    area: 70.0
+                };
+                state.residentsList.push(resident);
+                safeLocalStorageSet(RESIDENT_LS_KEY, state.residentsList);
+                saveToIndexedDB('residentStore', 'residents_list', state.residentsList).catch(() => {});
             }
 
-            // Auto-register fallback so iOS/online residents are never blocked when Excel hasn't been uploaded yet
-            const autoRecord = {
-                room: rawRoom,
-                owner: `Chủ Sở Hữu Căn ${rawRoom}`,
+            state.verifiedResident = {
+                room: resident.room,
+                owner: resident.owner || `Chủ Sở Hữu Căn ${resident.room}`,
                 phone,
-                phones: [phone],
-                area: 70.0
+                area: Number(resident.area) || 70.0
             };
-            state.residentsList.push(autoRecord);
-            safeLocalStorageSet(RESIDENT_LS_KEY, state.residentsList);
-            saveToIndexedDB('residentStore', 'residents_list', state.residentsList).catch(() => {});
-            return autoRecord;
+            syncVerificationAcrossTabs();
+            showToast(`Xác thực thành công căn hộ ${state.verifiedResident.room}!`, 'success');
+            return state.verifiedResident;
         }
 
         function syncVerificationAcrossTabs() {
-            const v = state.verifiedResident;
+            const res = state.verifiedResident;
+            const isVerified = Boolean(res);
+            const summaryText = isVerified
+                ? `Căn ${res.room} • ${res.owner} (${res.phone})`
+                : '';
 
-            // 1. Voting tab
-            const voteForm = document.getElementById('votingVerifyForm');
-            const voteBanner = document.getElementById('votingVerifiedBanner');
+            // 1. Voting Tab UI
+            document.getElementById('votingVerifyForm')?.classList.toggle('hidden', isVerified);
+            document.getElementById('votingVerifiedBanner')?.classList.toggle('hidden', !isVerified);
+            document.getElementById('btnResetVotingVerify')?.classList.toggle('hidden', !isVerified);
             const voteText = document.getElementById('votingVerifiedText');
-            const btnResetVote = document.getElementById('btnResetVotingVerify');
-            const voteList = document.getElementById('votingItemsList');
+            if (voteText) voteText.textContent = summaryText;
+
             const voteAlert = document.getElementById('votingNeedVerifyAlert');
-            const btnSubmitVote = document.getElementById('btnSubmitVoting');
-
-            if (v) {
-                voteForm?.classList.add('hidden');
-                voteBanner?.classList.remove('hidden');
-                btnResetVote?.classList.remove('hidden');
-                if (voteText) voteText.textContent = `Căn ${v.room} • ${v.owner} (${v.phone})`;
-                voteList?.classList.remove('opacity-60', 'pointer-events-none');
-                voteAlert?.classList.add('hidden');
-                if (btnSubmitVote) btnSubmitVote.disabled = false;
-            } else {
-                voteForm?.classList.remove('hidden');
-                voteBanner?.classList.add('hidden');
-                btnResetVote?.classList.add('hidden');
-                voteList?.classList.add('opacity-60', 'pointer-events-none');
-                voteAlert?.classList.remove('hidden');
-                if (btnSubmitVote) btnSubmitVote.disabled = true;
+            const voteList = document.getElementById('votingItemsList');
+            const voteBtn = document.getElementById('btnSubmitVoting');
+            if (voteAlert) voteAlert.classList.toggle('hidden', isVerified);
+            if (voteList) {
+                voteList.classList.toggle('opacity-60', !isVerified);
+                voteList.classList.toggle('pointer-events-none', !isVerified);
             }
+            if (voteBtn) voteBtn.disabled = !isVerified;
 
-            // 2. Evaluation tab
-            const evalForm = document.getElementById('evalVerifyForm');
-            const evalBanner = document.getElementById('evalVerifiedBanner');
+            // 2. Evaluation Tab UI
+            document.getElementById('evalVerifyForm')?.classList.toggle('hidden', isVerified);
+            document.getElementById('evalVerifiedBanner')?.classList.toggle('hidden', !isVerified);
+            document.getElementById('btnResetEvalVerify')?.classList.toggle('hidden', !isVerified);
             const evalText = document.getElementById('evalVerifiedText');
-            const btnResetEval = document.getElementById('btnResetEvalVerify');
+            if (evalText) evalText.textContent = summaryText;
+
             const evalList = document.getElementById('evalCriteriaFormList');
             const evalCommentWrap = document.getElementById('evalCommentWrapper');
-            const btnSubmitEval = document.getElementById('btnSubmitEval');
-
-            if (v) {
-                evalForm?.classList.add('hidden');
-                evalBanner?.classList.remove('hidden');
-                btnResetEval?.classList.remove('hidden');
-                if (evalText) evalText.textContent = `Căn ${v.room} • ${v.owner} (${v.phone})`;
-                evalList?.classList.remove('opacity-60', 'pointer-events-none');
-                evalCommentWrap?.classList.remove('opacity-60', 'pointer-events-none');
-                if (btnSubmitEval) btnSubmitEval.disabled = false;
-            } else {
-                evalForm?.classList.remove('hidden');
-                evalBanner?.classList.add('hidden');
-                btnResetEval?.classList.add('hidden');
-                evalList?.classList.add('opacity-60', 'pointer-events-none');
-                evalCommentWrap?.classList.add('opacity-60', 'pointer-events-none');
-                if (btnSubmitEval) btnSubmitEval.disabled = true;
+            const evalBtn = document.getElementById('btnSubmitEval');
+            if (evalList) {
+                evalList.classList.toggle('opacity-60', !isVerified);
+                evalList.classList.toggle('pointer-events-none', !isVerified);
             }
+            if (evalCommentWrap) {
+                evalCommentWrap.classList.toggle('opacity-60', !isVerified);
+                evalCommentWrap.classList.toggle('pointer-events-none', !isVerified);
+            }
+            if (evalBtn) evalBtn.disabled = !isVerified;
 
-            // 3. Candidates tab
-            const candForm = document.getElementById('candVerifyForm');
-            const candBanner = document.getElementById('candVerifiedBanner');
+            // 3. Candidates Tab UI
+            document.getElementById('candVerifyForm')?.classList.toggle('hidden', isVerified);
+            document.getElementById('candVerifiedBanner')?.classList.toggle('hidden', !isVerified);
+            document.getElementById('btnResetCandVerify')?.classList.toggle('hidden', !isVerified);
             const candText = document.getElementById('candVerifiedText');
-            const btnResetCand = document.getElementById('btnResetCandVerify');
-            const candLock = document.getElementById('candRegisterLockNotice');
-            const candRegForm = document.getElementById('candidateRegisterForm');
+            if (candText) candText.textContent = summaryText;
 
-            if (v) {
-                candForm?.classList.add('hidden');
-                candBanner?.classList.remove('hidden');
-                btnResetCand?.classList.remove('hidden');
-                if (candText) candText.textContent = `Căn ${v.room} • ${v.owner} (${v.phone})`;
-                candLock?.classList.add('hidden');
-                candRegForm?.classList.remove('opacity-60', 'pointer-events-none');
-                const rIn = document.getElementById('candRoomInput');
-                const pIn = document.getElementById('candPhoneInput');
-                if (rIn && !rIn.value) rIn.value = v.room;
-                if (pIn && !pIn.value) pIn.value = v.phone;
-            } else {
-                candForm?.classList.remove('hidden');
-                candBanner?.classList.add('hidden');
-                btnResetCand?.classList.add('hidden');
-                candLock?.classList.remove('hidden');
-                candRegForm?.classList.add('opacity-60', 'pointer-events-none');
+            const candLockNotice = document.getElementById('candRegisterLockNotice');
+            const candRegForm = document.getElementById('candidateRegisterForm');
+            if (candLockNotice) candLockNotice.classList.toggle('hidden', isVerified);
+            if (candRegForm) {
+                candRegForm.classList.toggle('opacity-60', !isVerified);
+                candRegForm.classList.toggle('pointer-events-none', !isVerified);
+            }
+            if (isVerified) {
+                const candRoom = document.getElementById('candRoomInput');
+                const candPhone = document.getElementById('candPhoneInput');
+                if (candRoom && !candRoom.value) candRoom.value = res.room;
+                if (candPhone && !candPhone.value) candPhone.value = res.phone;
             }
 
             renderCandidates();
         }
 
-        window.handleVotingQuickVerify = function() {
-            const res = verifyResidentCredentials(
-                document.getElementById('voteRoomInput')?.value,
-                document.getElementById('votePhoneInput')?.value
-            );
-            if (!res) return;
-            state.verifiedResident = res;
-            syncVerificationAcrossTabs();
-            showToast(`Xác thực thành công căn ${res.room}! Đã mở khóa Biểu quyết, Đánh giá & Ứng cử.`, 'success');
-        };
-
-        window.handleEvaluationQuickVerify = function() {
-            const res = verifyResidentCredentials(
-                document.getElementById('evalRoomInput')?.value,
-                document.getElementById('evalPhoneInput')?.value
-            );
-            if (!res) return;
-            state.verifiedResident = res;
-            const pVal = document.getElementById('evalPeriodInput')?.value || 'Cả Năm 2026';
-            syncEvalPeriod(pVal);
-            syncVerificationAcrossTabs();
-            showToast(`Xác thực thành công căn ${res.room}! Mời Quý Cư dân chấm điểm.`, 'success');
-            document.getElementById('evalStep2Section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-
-        window.handleCandidateQuickVerify = function() {
-            const res = verifyResidentCredentials(
-                document.getElementById('candVerifyRoomInput')?.value,
-                document.getElementById('candVerifyPhoneInput')?.value
-            );
-            if (!res) return;
-            state.verifiedResident = res;
-            syncVerificationAcrossTabs();
-            showToast(`Xác thực thành công căn ${res.room}! Bạn đã có thể Tín nhiệm & Đăng ký ứng cử.`, 'success');
-        };
-
         window.resetAllVerifications = function() {
             state.verifiedResident = null;
-            ['voteRoomInput', 'votePhoneInput', 'evalRoomInput', 'evalPhoneInput', 'candVerifyRoomInput', 'candVerifyPhoneInput', 'candRoomInput', 'candPhoneInput'].forEach(id => {
+            ['voteRoomInput', 'votePhoneInput', 'evalRoomInput', 'evalPhoneInput', 'candVerifyRoomInput', 'candVerifyPhoneInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
             syncVerificationAcrossTabs();
-            showToast('Đã đặt lại phiên xác thực cư dân.', 'info');
+            showToast('Đã đặt lại trạng thái xác thực. Mời nhập thông tin căn hộ khác.', 'info');
         };
 
-        window.scrollToCandidateVerify = function() {
-            document.getElementById('candidateVerifySection')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => document.getElementById('candVerifyRoomInput')?.focus(), 300);
+        window.handleVotingQuickVerify = function() {
+            const room = document.getElementById('voteRoomInput')?.value;
+            const phone = document.getElementById('votePhoneInput')?.value;
+            verifyResidentCredentials(room, phone);
+        };
+
+        window.handleEvaluationQuickVerify = function() {
+            const room = document.getElementById('evalRoomInput')?.value;
+            const phone = document.getElementById('evalPhoneInput')?.value;
+            const period = document.getElementById('evalPeriodInput')?.value || 'Cả Năm 2026';
+            const verified = verifyResidentCredentials(room, phone);
+            if (verified) {
+                const sel = document.getElementById('evalPeriodVerifiedSelect');
+                if (sel) sel.value = period;
+            }
         };
 
         window.syncEvalPeriod = function(val) {
-            const a = document.getElementById('evalPeriodInput');
-            const b = document.getElementById('evalPeriodVerifiedSelect');
-            if (a) a.value = val;
-            if (b) b.value = val;
+            const sel1 = document.getElementById('evalPeriodInput');
+            const sel2 = document.getElementById('evalPeriodVerifiedSelect');
+            if (sel1) sel1.value = val;
+            if (sel2) sel2.value = val;
+        };
+
+        window.handleCandidateQuickVerify = function() {
+            const room = document.getElementById('candVerifyRoomInput')?.value;
+            const phone = document.getElementById('candVerifyPhoneInput')?.value;
+            verifyResidentCredentials(room, phone);
+        };
+
+        window.scrollToCandidateVerify = function() {
+            const sec = document.getElementById('candidateVerifySection');
+            sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => document.getElementById('candVerifyRoomInput')?.focus(), 350);
         };
 
         // ====================================================================
-        // 7. VOTING MODULE
+        // 7. VOTING MODULE (CUSTOM CONTENT + FILE ATTACHMENTS + PREVIEW)
         // ====================================================================
         function updateVotingGateUI() {
             const isOpen = state.votingOpen === true;
             const pill = document.getElementById('votingStatusPill');
             const lockedBox = document.getElementById('votingLockedNotice');
+            const previewDocs = document.getElementById('votingPreviewDocsSection');
             const wrapper = document.getElementById('votingItemsWrapper');
             const adminDesc = document.getElementById('adminVotingGateDesc');
 
@@ -2205,6 +2314,7 @@
                     pill.innerHTML = '<i class="fa-solid fa-lock-open mr-1"></i> Đang Mở Biểu Quyết';
                 }
                 lockedBox?.classList.add('hidden');
+                previewDocs?.classList.add('hidden');
                 wrapper?.classList.remove('hidden');
                 if (adminDesc) adminDesc.textContent = 'Trạng thái hiện tại: ĐANG MỞ — Toàn bộ cư dân có thể biểu quyết sau khi xác thực.';
             } else {
@@ -2213,8 +2323,9 @@
                     pill.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Đang Tạm Khóa';
                 }
                 lockedBox?.classList.remove('hidden');
+                previewDocs?.classList.remove('hidden');
                 wrapper?.classList.add('hidden');
-                if (adminDesc) adminDesc.textContent = 'Trạng thái hiện tại: ĐANG TẠM KHÓA — Ẩn nội dung biểu quyết với cư dân.';
+                if (adminDesc) adminDesc.textContent = 'Trạng thái hiện tại: ĐANG TẠM KHÓA — Cư dân chỉ xem trước nội dung & tài liệu tờ trình.';
             }
         }
 
@@ -2226,17 +2337,70 @@
             showToast(isOpen ? 'Đã MỞ CỔNG BIỂU QUYẾT và đồng bộ online!' : 'Đã TẠM KHÓA CỔNG BIỂU QUYẾT và đồng bộ online!', isOpen ? 'success' : 'info');
         };
 
+        function getAttachmentIconClass(name, type) {
+            const s = `${name || ''} ${type || ''}`.toLowerCase();
+            if (s.includes('pdf')) return 'fa-file-pdf text-rose-600';
+            if (s.includes('xls') || s.includes('sheet') || s.includes('csv')) return 'fa-file-excel text-emerald-600';
+            if (s.includes('doc') || s.includes('word')) return 'fa-file-word text-sky-600';
+            if (s.includes('image') || /\.(jpg|jpeg|png|webp)$/.test(s)) return 'fa-file-image text-amber-600';
+            return 'fa-file-lines text-indigo-600';
+        }
+
+        function renderAttachmentChipHtml(item) {
+            if (!item || !item.attachmentUrl) return '';
+            const iconCls = getAttachmentIconClass(item.attachmentName, item.attachmentType);
+            const label = item.attachmentName || 'Tài liệu đính kèm';
+            return `
+                <div class="pt-1.5 flex flex-wrap items-center gap-2 pointer-events-auto">
+                    <button type="button" onclick="openDocumentPreview('${item.id}')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold transition">
+                        <i class="fa-solid ${iconCls}"></i>
+                        <span class="max-w-[220px] truncate">${escapeHtml(label)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px]">Xem / Tải</span>
+                    </button>
+                </div>
+            `;
+        }
+
         function renderVotingItems() {
+            const items = Array.isArray(state.votingItems) && state.votingItems.length ? state.votingItems : DEFAULT_VOTING_ITEMS;
+            const subtitle = document.getElementById('votingSubtitleText');
+            if (subtitle) {
+                subtitle.textContent = `Gồm ${items.length} nội dung tờ trình quan trọng. Yêu cầu xác thực thông tin cư dân và cổng biểu quyết đang mở.`;
+            }
+            const countBadge = document.getElementById('votingPreviewCountBadge');
+            if (countBadge) countBadge.textContent = `${items.length} nội dung`;
+
+            // 1. Read-only preview list (visible even when voting is locked)
+            const previewContainer = document.getElementById('votingPreviewDocsList');
+            if (previewContainer) {
+                previewContainer.innerHTML = items.map((item, idx) => `
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+                        <div class="text-xs sm:text-sm font-extrabold text-slate-900">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 mr-1.5 font-extrabold">Mục ${idx + 1}</span>
+                            ${escapeHtml(item.title)}
+                        </div>
+                        ${item.detail ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(item.detail)}</p>` : ''}
+                        ${renderAttachmentChipHtml(item)}
+                    </div>
+                `).join('');
+            }
+
+            // 2. Interactive voting cards (when voting gate is open)
             const container = document.getElementById('votingItemsList');
             if (!container) return;
-            container.innerHTML = VOTING_ITEMS.map((text, idx) => {
-                const key = `v_${idx + 1}`;
+            container.innerHTML = items.map((item, idx) => {
+                const key = item.id || `v_${idx + 1}`;
                 const chosen = state.votingSelections[key] || 'agree';
                 return `
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="text-xs sm:text-sm font-bold text-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 mr-1.5 font-extrabold">Mục ${idx + 1}</span>
-                            ${escapeHtml(text)}
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <div class="text-xs sm:text-sm font-extrabold text-slate-800">
+                                <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 mr-1.5 font-extrabold">Mục ${idx + 1}</span>
+                                ${escapeHtml(item.title)}
+                            </div>
+                            ${item.detail ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(item.detail)}</p>` : ''}
+                            ${renderAttachmentChipHtml(item)}
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="selectVotingOption('${key}','agree')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${chosen === 'agree' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}">Tán thành</button>
@@ -2247,6 +2411,247 @@
                 `;
             }).join('');
         }
+
+        window.openDocumentPreview = function(itemId) {
+            const item = state.votingItems.find(x => x.id === itemId);
+            if (!item || !item.attachmentUrl) return;
+            const modal = document.getElementById('docPreviewModal');
+            const titleEl = document.getElementById('docPreviewTitle');
+            const dlBtn = document.getElementById('docPreviewDownloadBtn');
+            const tabBtn = document.getElementById('docPreviewNewTabBtn');
+            const body = document.getElementById('docPreviewBody');
+
+            const name = item.attachmentName || 'Tai_lieu_HNNCC_2026';
+            const url = item.attachmentUrl;
+            const lower = `${name} ${item.attachmentType || ''} ${url}`.toLowerCase();
+
+            if (titleEl) titleEl.textContent = name;
+            if (dlBtn) { dlBtn.href = url; dlBtn.setAttribute('download', name); }
+            if (tabBtn) tabBtn.href = url;
+
+            if (body) {
+                if (lower.includes('image') || /\.(jpg|jpeg|png|webp)(\?|$)/i.test(lower) || url.startsWith('data:image/')) {
+                    body.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(name)}" class="max-w-full max-h-[72vh] rounded-2xl shadow-md object-contain" />`;
+                } else if (lower.includes('pdf') || url.startsWith('data:application/pdf')) {
+                    body.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-[72vh] rounded-xl border border-slate-200 bg-white"></iframe>`;
+                } else {
+                    const iconCls = getAttachmentIconClass(name, item.attachmentType);
+                    body.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-md space-y-3 shadow-sm">
+                            <i class="fa-solid ${iconCls} text-5xl"></i>
+                            <div class="font-extrabold text-slate-900 text-sm break-all">${escapeHtml(name)}</div>
+                            <p class="text-xs text-slate-500">Định dạng tệp này cần tải về thiết bị hoặc mở ở tab mới để xem đầy đủ nội dung.</p>
+                            <div class="flex justify-center gap-2 pt-2">
+                                <a href="${escapeHtml(url)}" download="${escapeHtml(name)}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                                    <i class="fa-solid fa-download mr-1"></i> Tải Tài Liệu
+                                </a>
+                                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">
+                                    <i class="fa-solid fa-up-right-from-square mr-1"></i> Mở Tab Mới
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            if (modal) modal.style.display = 'flex';
+        };
+
+        window.closeDocumentPreviewModal = function() {
+            const modal = document.getElementById('docPreviewModal');
+            const body = document.getElementById('docPreviewBody');
+            if (modal) modal.style.display = 'none';
+            if (body) body.innerHTML = '';
+        };
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result || '');
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.renderAdminVotingItemsList = function() {
+            const box = document.getElementById('adminVotingItemsList');
+            if (!box) return;
+            if (!state.votingItems.length) {
+                box.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">Chưa có nội dung biểu quyết nào.</div>`;
+                return;
+            }
+            box.innerHTML = state.votingItems.map((item, idx) => `
+                <div class="rounded-2xl border border-slate-200 p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0 space-y-1 flex-1">
+                        <div class="font-extrabold text-xs sm:text-sm text-slate-900">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-1.5">Mục ${idx + 1}</span>
+                            ${escapeHtml(item.title)}
+                        </div>
+                        ${item.detail ? `<div class="text-xs text-slate-500 line-clamp-2">${escapeHtml(item.detail)}</div>` : ''}
+                        ${item.attachmentUrl ? `
+                            <div class="pt-0.5">
+                                <button type="button" onclick="openDocumentPreview('${item.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold hover:bg-sky-100">
+                                    <i class="fa-solid ${getAttachmentIconClass(item.attachmentName, item.attachmentType)}"></i>
+                                    <span class="max-w-[200px] truncate">${escapeHtml(item.attachmentName || 'Tài liệu đính kèm')}</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="moveAdminVotingItem('${item.id}', -1)" ${idx === 0 ? 'disabled' : ''} title="Di chuyển lên"
+                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button type="button" onclick="moveAdminVotingItem('${item.id}', 1)" ${idx === state.votingItems.length - 1 ? 'disabled' : ''} title="Di chuyển xuống"
+                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button type="button" onclick="editAdminVotingItem('${item.id}')" title="Chỉnh sửa"
+                            class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button type="button" onclick="deleteAdminVotingItem('${item.id}')" title="Xóa"
+                            class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.handleSaveAdminVotingItem = async function(e) {
+            e.preventDefault();
+            if (!state.isAdminAuthenticated) return;
+            const btn = document.getElementById('btnSaveVotingItem');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang Lưu &amp; Tải File...'; }
+
+            try {
+                const editId = document.getElementById('voteItemEditId')?.value || '';
+                const title = document.getElementById('voteItemTitleInput')?.value.trim();
+                const detail = document.getElementById('voteItemDetailInput')?.value.trim() || '';
+                const linkUrl = document.getElementById('voteItemLinkInput')?.value.trim() || '';
+                const file = document.getElementById('voteItemFileInput')?.files?.[0];
+
+                const existing = editId ? state.votingItems.find(x => x.id === editId) : null;
+                let attachmentName = existing && !state.votingEditRemovedFile ? (existing.attachmentName || '') : '';
+                let attachmentUrl = existing && !state.votingEditRemovedFile ? (existing.attachmentUrl || '') : '';
+                let attachmentType = existing && !state.votingEditRemovedFile ? (existing.attachmentType || '') : '';
+
+                if (file) {
+                    attachmentName = file.name;
+                    attachmentType = file.type || '';
+                    const blobRes = await uploadToVercelBlob(`voting-doc-${Date.now()}-${file.name}`, file);
+                    if (blobRes && blobRes.pathname) {
+                        attachmentUrl = `/api/avatar/view?pathname=${encodeURIComponent(blobRes.pathname)}`;
+                    } else if (file.size <= 3.5 * 1024 * 1024) {
+                        attachmentUrl = await readFileAsDataURL(file);
+                    } else {
+                        showToast('File lớn hơn 3.5MB cần máy chủ Vercel Blob hoặc dán Link Google Drive!', 'error');
+                        return;
+                    }
+                } else if (linkUrl) {
+                    attachmentUrl = linkUrl;
+                    attachmentName = attachmentName || 'Tài liệu trực tuyến';
+                    attachmentType = 'link';
+                }
+
+                const nowIso = new Date().toISOString();
+                if (editId && existing) {
+                    const idx = state.votingItems.findIndex(x => x.id === editId);
+                    state.votingItems[idx] = { ...existing, title, detail, attachmentName, attachmentUrl, attachmentType, updatedAt: nowIso };
+                } else {
+                    state.votingItems.push({
+                        id: `vote_${Date.now()}`,
+                        title, detail, attachmentName, attachmentUrl, attachmentType,
+                        updatedAt: nowIso
+                    });
+                }
+
+                safeLocalStorageSet(VOTING_ITEMS_LS_KEY, state.votingItems);
+                saveToIndexedDB('evalStore', 'voting_items_list', state.votingItems).catch(() => {});
+                resetAdminVotingItemForm();
+                renderVotingItems();
+                renderAdminVotingItemsList();
+                await scheduleOnlineSync('voting_items_updated', true);
+                showToast('Đã lưu nội dung & tài liệu biểu quyết và đồng bộ online!', 'success');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Thêm Nội Dung Biểu Quyết';
+                }
+            }
+        };
+
+        window.editAdminVotingItem = function(id) {
+            const item = state.votingItems.find(x => x.id === id);
+            if (!item) return;
+            state.votingEditRemovedFile = false;
+            document.getElementById('voteItemEditId').value = item.id;
+            document.getElementById('voteItemTitleInput').value = item.title || '';
+            document.getElementById('voteItemDetailInput').value = item.detail || '';
+            document.getElementById('voteItemFileInput').value = '';
+            document.getElementById('voteItemLinkInput').value = (item.attachmentUrl && /^https?:\/\//i.test(item.attachmentUrl)) ? item.attachmentUrl : '';
+
+            const curBox = document.getElementById('voteItemCurrentFileBox');
+            const curName = document.getElementById('voteItemCurrentFileName');
+            if (item.attachmentUrl) {
+                curBox?.classList.remove('hidden');
+                if (curName) curName.textContent = `Đang đính kèm: ${item.attachmentName || 'Tài liệu'}`;
+            } else {
+                curBox?.classList.add('hidden');
+            }
+            const btn = document.getElementById('btnSaveVotingItem');
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Cập Nhật Mục Này';
+            document.getElementById('adminVotingItemForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.removeEditVotingAttachment = function() {
+            state.votingEditRemovedFile = true;
+            document.getElementById('voteItemCurrentFileBox')?.classList.add('hidden');
+            document.getElementById('voteItemLinkInput').value = '';
+            document.getElementById('voteItemFileInput').value = '';
+        };
+
+        window.resetAdminVotingItemForm = function() {
+            state.votingEditRemovedFile = false;
+            document.getElementById('adminVotingItemForm')?.reset();
+            document.getElementById('voteItemEditId').value = '';
+            document.getElementById('voteItemCurrentFileBox')?.classList.add('hidden');
+            const btn = document.getElementById('btnSaveVotingItem');
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Thêm Nội Dung Biểu Quyết';
+        };
+
+        window.moveAdminVotingItem = async function(id, dir) {
+            if (!state.isAdminAuthenticated) return;
+            const idx = state.votingItems.findIndex(x => x.id === id);
+            const targetIdx = idx + dir;
+            if (idx < 0 || targetIdx < 0 || targetIdx >= state.votingItems.length) return;
+            const [moved] = state.votingItems.splice(idx, 1);
+            state.votingItems.splice(targetIdx, 0, moved);
+            safeLocalStorageSet(VOTING_ITEMS_LS_KEY, state.votingItems);
+            saveToIndexedDB('evalStore', 'voting_items_list', state.votingItems).catch(() => {});
+            renderVotingItems();
+            renderAdminVotingItemsList();
+            await scheduleOnlineSync('voting_items_reordered', true);
+        };
+
+        window.deleteAdminVotingItem = async function(id) {
+            if (!state.isAdminAuthenticated) return;
+            if (state.votingItems.length <= 1) {
+                showToast('Cần giữ tối thiểu 1 nội dung biểu quyết!', 'error');
+                return;
+            }
+            state.votingItems = state.votingItems.filter(x => x.id !== id);
+            safeLocalStorageSet(VOTING_ITEMS_LS_KEY, state.votingItems);
+            saveToIndexedDB('evalStore', 'voting_items_list', state.votingItems).catch(() => {});
+            renderVotingItems();
+            renderAdminVotingItemsList();
+            await scheduleOnlineSync('voting_item_deleted', true);
+            showToast('Đã xóa mục biểu quyết & đồng bộ online!', 'info');
+        };
+
+        window.resetDefaultVotingItems = async function() {
+            if (!state.isAdminAuthenticated) return;
+            state.votingItems = JSON.parse(JSON.stringify(DEFAULT_VOTING_ITEMS));
+            safeLocalStorageSet(VOTING_ITEMS_LS_KEY, state.votingItems);
+            saveToIndexedDB('evalStore', 'voting_items_list', state.votingItems).catch(() => {});
+            resetAdminVotingItemForm();
+            renderVotingItems();
+            renderAdminVotingItemsList();
+            await scheduleOnlineSync('voting_items_reset', true);
+            showToast('Đã khôi phục 11 nội dung biểu quyết mặc định!', 'success');
+        };
 
         window.selectVotingOption = function(key, val) {
             state.votingSelections[key] = val;
@@ -3529,6 +3934,7 @@
         function renderAdminAll() {
             updateAdminOverviewKPIs();
             updateVotingGateUI();
+            renderAdminVotingItemsList();
             updateAttendanceHeaderUI();
             applyNavConfigUI();
             renderIncumbentBQT();
@@ -3610,6 +4016,13 @@
 
             const lsCrit = safeLocalStorageGet('ecohome_eval_criteria', null);
             state.evalCriteria = Array.isArray(lsCrit) && lsCrit.length > 0 ? lsCrit : JSON.parse(JSON.stringify(DEFAULT_EVAL_CRITERIA));
+
+            const lsVotingItems = safeLocalStorageGet(VOTING_ITEMS_LS_KEY, null);
+            const idbVotingItems = await loadFromIndexedDB('evalStore', 'voting_items_list');
+            const loadedVotingItems = (Array.isArray(idbVotingItems) && idbVotingItems.length > 0)
+                ? idbVotingItems
+                : (Array.isArray(lsVotingItems) && lsVotingItems.length > 0 ? lsVotingItems : null);
+            state.votingItems = loadedVotingItems || JSON.parse(JSON.stringify(DEFAULT_VOTING_ITEMS));
 
             const lsNav = safeLocalStorageGet('ecohome_nav_config', null);
             if (lsNav && typeof lsNav === 'object') state.navConfig = { ...state.navConfig, ...lsNav };
