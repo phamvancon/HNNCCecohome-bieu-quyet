@@ -734,10 +734,10 @@
                         <div class="lg:col-span-8 space-y-3.5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Hình Thức Hồ Sơ (*)</label>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Hình Thức Tham Gia (*)</label>
                                     <select id="candTypeInput" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                        <option value="Tự Ứng Cử">Tự Ứng Cử Thành Viên BQT</option>
-                                        <option value="Được Đề Cử">Được Cư Dân Đề Cử</option>
+                                        <option value="Tự Ứng Cử">Tự Ứng Cử</option>
+                                        <option value="Được Đề Cử">Được Đề Cử</option>
                                     </select>
                                 </div>
                                 <div>
@@ -752,8 +752,8 @@
                                     <input type="text" id="candRoomInput" required placeholder="VD: A-08.15" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Số Điện Thoại Liên Hệ</label>
-                                    <input type="text" id="candPhoneInput" oninput="autoConvertPhoneInput(this)" placeholder="VD: 0934011365" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Số Điện Thoại Liên Hệ (*)</label>
+                                    <input type="text" id="candPhoneInput" required oninput="autoConvertPhoneInput(this)" placeholder="VD: 0934011365" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Chuyên Môn / Nghề Nghiệp (*)</label>
@@ -1158,31 +1158,26 @@
                 <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-list-ol text-amber-500"></i> Quản Lý & Sao Lưu Phiếu Đánh Giá BQL (<span id="adminEvalTotalBadge">0</span> phiếu)
+                            <i class="fa-solid fa-star text-amber-500"></i> Quản Lý Phiếu Đánh Giá BQL
+                            <span id="adminEvalTotalBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-black">0</span>
                         </h3>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="backupEvaluationsJSON()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-200 transition flex items-center gap-1" title="Sao lưu toàn bộ phiếu đánh giá ra file JSON">
-                                <i class="fa-solid fa-download"></i> Sao Lưu JSON
-                            </button>
-                            <label class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 transition cursor-pointer flex items-center gap-1" title="Khôi phục phiếu đánh giá từ file JSON">
-                                <i class="fa-solid fa-upload text-brand-600"></i> Khôi Phục
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="backupEvaluationsJSON()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg transition">Sao Lưu JSON</button>
+                            <label class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg cursor-pointer transition">
+                                Khôi Phục
                                 <input type="file" accept=".json" class="hidden" onchange="restoreEvaluationsJSON(event)">
                             </label>
-                            <button onclick="exportEvaluationExcel()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition flex items-center gap-1">
-                                <i class="fa-solid fa-file-excel"></i> Xuất Excel
-                            </button>
                         </div>
                     </div>
-
-                    <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-60 custom-scrollbar">
+                    <div class="overflow-x-auto max-h-64 custom-scrollbar rounded-xl border border-slate-200">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-100 text-slate-600 font-bold text-[10px] uppercase sticky top-0">
+                            <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px] sticky top-0">
                                 <tr>
                                     <th class="py-2 px-2.5">Căn</th>
                                     <th class="py-2 px-2.5">Chủ Hộ</th>
                                     <th class="py-2 px-2.5">Kỳ</th>
-                                    <th class="py-2 px-2.5">Điểm TB</th>
-                                    <th class="py-2 px-2.5 text-right">Thao Tác</th>
+                                    <th class="py-2 px-2.5">Điểm</th>
+                                    <th class="py-2 px-2.5 text-right">Xóa</th>
                                 </tr>
                             </thead>
                             <tbody id="adminEvalTableBody" class="divide-y divide-slate-100 bg-white">
@@ -1193,26 +1188,25 @@
                 </div>
             </div>
 
-            <!-- ADMIN CANDIDATES 2027-2030 MANAGEMENT CARD -->
+            <!-- Admin Candidates BQT 2027-2030 Management Card -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                    <div>
+                    <div class="flex items-center gap-2">
                         <h3 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                            <i class="fa-solid fa-user-tie text-indigo-600"></i> Quản Lý Hồ Sơ Ứng Cử / Đề Cử BQT 2027-2030 (<span id="adminCandTotalBadge">0</span> ứng viên)
+                            <i class="fa-solid fa-user-tie text-emerald-600"></i> Quản Lý Ứng Cử / Đề Cử BQT 2027 - 2030
                         </h3>
-                        <p class="text-xs text-slate-500">Tổng hợp số liệu lượt Thích tham khảo của cư dân, cập nhật thông tin/ảnh hoặc xuất báo cáo Excel.</p>
+                        <span id="adminCandTotalBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">0</span>
                     </div>
                     <button onclick="exportCandidatesExcel()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5 active:scale-95">
-                        <i class="fa-solid fa-file-excel"></i> Xuất DS Ứng Viên (.xlsx)
+                        <i class="fa-solid fa-file-excel"></i> Xuất Excel Danh Sách Ứng Viên
                     </button>
                 </div>
-
-                <div class="overflow-x-auto rounded-2xl border border-slate-200 max-h-72 custom-scrollbar">
+                <div class="overflow-x-auto max-h-80 custom-scrollbar rounded-2xl border border-slate-200">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-600 font-bold text-[10px] uppercase sticky top-0">
+                        <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px] sticky top-0">
                             <tr>
                                 <th class="py-2.5 px-3">Ứng Viên</th>
-                                <th class="py-2.5 px-3">Mã Căn</th>
+                                <th class="py-2.5 px-3">Căn Hộ</th>
                                 <th class="py-2.5 px-3">Hình Thức</th>
                                 <th class="py-2.5 px-3">Chuyên Môn</th>
                                 <th class="py-2.5 px-3 text-center">Lượt Thích</th>
@@ -1228,37 +1222,27 @@
         </section>
     </main>
 
-    <footer class="mt-auto bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-black">EB</div>
-                <div>
-                    <p class="font-bold text-slate-200 text-sm">Hội Nghị Nhà Chung Cư Ecohome Nhơn Bình 2026</p>
-                    <p class="text-[11px] text-slate-400">Tổ chức theo đúng Thông tư 05/2024/TT-BXD và Luật Nhà ở hiện hành</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-4 text-xs font-medium">
-                <button onclick="goToDefaultHome()" class="hover:text-emerald-400 transition">Trang Chủ</button>
-                <button onclick="switchTab('voting')" class="hover:text-emerald-400 transition">Biểu Quyết</button>
-                <button onclick="switchTab('evaluation')" class="hover:text-emerald-400 transition">Đánh Giá BQL</button>
-                <button onclick="switchTab('candidates')" class="hover:text-emerald-400 transition">BQT 2027-2030</button>
-                <button onclick="showAdminPINPrompt()" class="hover:text-amber-400 font-bold transition">Admin BQT</button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Edit Candidate Info & Photo Modal -->
+    <!-- Admin-Only Edit Candidate Info & Photo Modal -->
     <div id="editCandidateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
-                    <i class="fa-solid fa-user-pen text-indigo-600"></i> Cập Nhật Thông Tin & Ảnh Ứng Viên
-                </h3>
+                <div>
+                    <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-user-pen text-indigo-600"></i> Quản Trị Cập Nhật Thông Tin & Ảnh Ứng Viên
+                    </h3>
+                    <p id="editCandSubtitle" class="text-[11px] text-slate-500 mt-0.5">Chỉ Ban Quản Trị (Admin) mới có quyền chỉnh sửa hoặc xóa hồ sơ ứng viên.</p>
+                </div>
                 <button onclick="closeEditCandidateModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <form onsubmit="handleEditCandidateSave(event)" class="space-y-3.5">
+            <!-- Admin Candidate Edit Form -->
+            <form id="editCandidateFormEl" onsubmit="handleEditCandidateSave(event)" class="space-y-3.5">
                 <input type="hidden" id="editCandId">
+                <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                    <span>Đang chỉnh sửa với quyền Ban Quản Trị (Admin).</span>
+                </div>
+
                 <div class="flex items-center gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                     <img id="editCandAvatarPreview" src="https://placehold.co/300x300/ecfdf5/059669?text=Avatar" alt="Ảnh đại diện" class="w-20 h-20 rounded-2xl object-cover border-2 border-white shadow-sm flex-shrink-0">
                     <div class="space-y-1.5">
@@ -1290,8 +1274,8 @@
                         <input type="text" id="editCandRoom" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Điện Thoại</label>
-                        <input type="text" id="editCandPhone" oninput="autoConvertPhoneInput(this)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Điện Thoại (*)</label>
+                        <input type="text" id="editCandPhone" required oninput="autoConvertPhoneInput(this)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Chuyên Môn (*)</label>
@@ -1300,13 +1284,31 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Chương Trình Hành Động (*)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Chương Trình Hành Động & Cam Kết (*)</label>
                     <textarea id="editCandManifesto" rows="3" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900"></textarea>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeEditCandidateModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Hủy</button>
-                    <button type="submit" id="btnSaveEditCand" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition">Lưu Cập Nhật</button>
+                <!-- Two-step Safe Delete Confirmation (Admin Only, No native confirm()) -->
+                <div id="withdrawConfirmBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                    <p class="text-xs font-bold text-rose-800">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Ban Quản Trị có chắc chắn muốn xóa hồ sơ ứng viên này khỏi danh sách không?
+                    </p>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('withdrawConfirmBox').classList.add('hidden')" class="px-3 py-1.5 bg-white text-slate-700 text-xs font-bold rounded-lg border border-slate-300">Không, Giữ Lại</button>
+                        <button type="button" onclick="confirmWithdrawCandidate()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold rounded-lg shadow-xs">Xác Nhận Xóa Hồ Sơ</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="document.getElementById('withdrawConfirmBox').classList.remove('hidden')" class="px-3 py-2 text-rose-600 hover:bg-rose-50 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> Xóa Hồ Sơ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeEditCandidateModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Hủy</button>
+                        <button type="submit" id="btnSaveEditCand" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> Lưu Cập Nhật
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -1517,6 +1519,7 @@
                 defaultHomeTab: 'home',
                 visibleTabs: { home: true, voting: true, evaluation: true, candidates: true, documents: true, qa: true }
             },
+            isAdminAuthenticated: false,
             votingOpen: false,
             evalCriteria: JSON.parse(JSON.stringify(DEFAULT_EVAL_CRITERIA)),
             verifiedResident: null,
@@ -1533,37 +1536,68 @@
             lastSubmittedEvalId: null
         };
 
-        const RESIDENT_LS_KEY = 'ecohome_residents_cache_v3';
-        const EVAL_LS_PRIMARY_KEY = 'ecohome_evaluations';
-        const EVAL_LS_VAULT_KEY = 'ecohome_evaluations_permanent_vault_v2';
-        const EVAL_DELETED_IDS_KEY = 'ecohome_evaluations_deleted_ids';
-        const CANDIDATES_LS_KEY = 'ecohome_candidates_2027_v1';
-        const CANDIDATES_LIKED_KEY = 'ecohome_candidates_liked_ids_v1';
-        const VERCEL_BLOB_META_KEY = 'ecohome_vercel_blob_meta_v1';
+        // Admin-Only Candidate Edit Modal Controls
+        window.openEditCandidateModal = function(candId) {
+            if (!state.isAdminAuthenticated) {
+                showToast('Chỉ Ban Quản Trị (Admin) mới có quyền chỉnh sửa thông tin ứng viên!', 'error');
+                return;
+            }
+            const cand = state.candidates.find(c => c.id === candId);
+            if (!cand) return;
 
-        // ============================================================================
-        // VERCEL BLOB STORAGE ENGINE (/api/avatar/upload & /api/avatar/view)
-        // ============================================================================
-        async function uploadToVercelBlob(filename, fileOrBlob) {
+            document.getElementById('editCandId').value = cand.id;
+            document.getElementById('editCandType').value = cand.type || 'Tự Ứng Cử';
+            document.getElementById('editCandName').value = cand.name || '';
+            document.getElementById('editCandRoom').value = cand.room || '';
+            document.getElementById('editCandPhone').value = cand.phone || '';
+            document.getElementById('editCandRole').value = cand.role || '';
+            document.getElementById('editCandManifesto').value = cand.manifesto || '';
+            document.getElementById('editCandAvatarPreview').src = cand.avatar || 'https://placehold.co/300x300/ecfdf5/059669?text=Avatar';
+            document.getElementById('editCandPhotoInput').value = '';
+            document.getElementById('withdrawConfirmBox')?.classList.add('hidden');
+
+            const subtitle = document.getElementById('editCandSubtitle');
+            if (subtitle) subtitle.textContent = `Đang chỉnh sửa hồ sơ ứng viên ${cand.name} (${cand.room}).`;
+
+            document.getElementById('editCandidateModal').classList.remove('hidden');
+        };
+
+        window.confirmWithdrawCandidate = async function() {
+            if (!state.isAdminAuthenticated) {
+                showToast('Chỉ Ban Quản Trị (Admin) mới có quyền xóa hồ sơ ứng viên!', 'error');
+                return;
+            }
+            const id = document.getElementById('editCandId')?.value;
+            if (!id) return;
+            closeEditCandidateModal();
+            await deleteCandidate(id);
+        };
+
+        window.closeEditCandidateModal = function() {
+            document.getElementById('editCandidateModal')?.classList.add('hidden');
+            document.getElementById('withdrawConfirmBox')?.classList.add('hidden');
+        };
+
+        // Storage Keys & Vercel Blob Sync Engine
+        const RESIDENT_LS_KEY = 'ecohome_residents_list';
+        const EVAL_LS_PRIMARY_KEY = 'ecohome_evaluations';
+        const EVAL_LS_VAULT_KEY = 'ecohome_evaluations_vault';
+        const EVAL_DELETED_IDS_KEY = 'ecohome_eval_deleted_ids';
+        const CANDIDATES_LS_KEY = 'ecohome_candidates_2027';
+        const CANDIDATES_LIKED_KEY = 'ecohome_candidates_liked_2027';
+        const VERCEL_BLOB_META_KEY = 'ecohome_vercel_blob_meta';
+
+        async function uploadToVercelBlob(filename, bodyData) {
             try {
-                const response = await fetch(
-                    `/api/avatar/upload?filename=${encodeURIComponent(filename)}`,
-                    {
-                        method: 'POST',
-                        body: fileOrBlob,
-                    }
-                );
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
+                const response = await fetch(`/api/avatar/upload?filename=${encodeURIComponent(filename)}`, {
+                    method: 'POST',
+                    body: bodyData
+                });
+                if (!response.ok) return null;
                 const newBlob = await response.json();
-                if (newBlob && (newBlob.pathname || newBlob.url)) {
+                if (newBlob && newBlob.pathname) {
                     const savedMeta = JSON.parse(localStorage.getItem(VERCEL_BLOB_META_KEY) || '{}');
-                    savedMeta[filename] = {
-                        pathname: newBlob.pathname || filename,
-                        url: newBlob.url || `/api/avatar/view?pathname=${encodeURIComponent(newBlob.pathname || filename)}`,
-                        updatedAt: new Date().toISOString()
-                    };
+                    savedMeta[filename] = newBlob;
                     localStorage.setItem(VERCEL_BLOB_META_KEY, JSON.stringify(savedMeta));
                     updateVercelBlobUI(newBlob);
                 }
@@ -3699,29 +3733,13 @@
             persistCandidatesEverywhere(cand);
         };
 
-        window.openEditCandidateModal = function(candId) {
-            const cand = state.candidates.find(c => c.id === candId);
-            if (!cand) return;
-
-            document.getElementById('editCandId').value = cand.id;
-            document.getElementById('editCandType').value = cand.type || 'Tự Ứng Cử';
-            document.getElementById('editCandName').value = cand.name || '';
-            document.getElementById('editCandRoom').value = cand.room || '';
-            document.getElementById('editCandPhone').value = cand.phone || '';
-            document.getElementById('editCandRole').value = cand.role || '';
-            document.getElementById('editCandManifesto').value = cand.manifesto || '';
-            document.getElementById('editCandAvatarPreview').src = cand.avatar || 'https://placehold.co/300x300/ecfdf5/059669?text=Avatar';
-            document.getElementById('editCandPhotoInput').value = '';
-
-            document.getElementById('editCandidateModal').classList.remove('hidden');
-        };
-
-        window.closeEditCandidateModal = function() {
-            document.getElementById('editCandidateModal')?.classList.add('hidden');
-        };
-
         window.handleEditCandidateSave = async function(event) {
             event.preventDefault();
+            if (!state.isAdminAuthenticated) {
+                showToast('Chỉ Ban Quản Trị (Admin) mới có quyền lưu thay đổi thông tin ứng viên!', 'error');
+                closeEditCandidateModal();
+                return;
+            }
             const id = document.getElementById('editCandId').value;
             const cand = state.candidates.find(c => c.id === id);
             if (!cand) return;
@@ -3760,6 +3778,10 @@
         };
 
         window.deleteCandidate = async function(candId) {
+            if (!state.isAdminAuthenticated) {
+                showToast('Chỉ Ban Quản Trị (Admin) mới có quyền xóa hồ sơ ứng viên!', 'error');
+                return;
+            }
             const target = state.candidates.find(c => c.id === candId);
             state.candidates = state.candidates.filter(c => c.id !== candId);
             await persistCandidatesEverywhere();
@@ -3859,15 +3881,19 @@
                             </div>
                         </div>
 
-                        <!-- Action Footer: Like Button + Edit Info Button -->
+                        <!-- Action Footer: Like Button + Self-Edit Info Button -->
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
                             <button onclick="toggleCandidateLike('${c.id}')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-2 ${isLiked ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-sm shadow-rose-500/30' : 'bg-white hover:bg-rose-50 text-rose-600 border border-rose-200'}">
                                 <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                        <!-- Action Footer: Like Button (Editing restricted to Admin Panel) -->
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                            <button onclick="toggleCandidateLike('${c.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-2 ${isLiked ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-sm shadow-rose-500/30' : 'bg-white hover:bg-rose-50 text-rose-600 border border-rose-200'}">
+                                <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
                                 <span>${isLiked ? 'Đã Thích' : 'Thích / Tín Nhiệm'} (${likeCount})</span>
                             </button>
-                            <button onclick="openEditCandidateModal('${c.id}')" class="py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200 text-xs font-bold transition active:scale-95" title="Cập nhật thông tin & ảnh">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
+                        </div>
+                        <div class="text-[10px] text-slate-400 text-right -mt-2">
+                            Cập nhật: ${formatDateTimeVN(c.updatedAt || c.createdAt)}
                         </div>
                     </div>
                 `;
@@ -3964,6 +3990,7 @@
         window.checkAdminPIN = function() {
             const pin = document.getElementById('adminPinInput')?.value.trim();
             if (pin === ADMIN_PIN) {
+                state.isAdminAuthenticated = true;
                 closeAdminPINModal();
                 switchTab('admin');
                 showToast('Đăng nhập Ban Quản Trị thành công!');
@@ -3973,6 +4000,7 @@
         };
 
         window.exitAdmin = function() {
+            state.isAdminAuthenticated = false;
             goToDefaultHome();
             showToast('Đã thoát giao diện Quản Trị.');
         };
