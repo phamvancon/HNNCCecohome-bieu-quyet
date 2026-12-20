@@ -457,8 +457,19 @@
                 </div>
             </div>
 
+            <!-- Notice when voting is open but resident has not verified yet -->
+            <div id="votingNeedVerifyNotice" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-lock text-indigo-600 text-base"></i>
+                    <span>Vui lòng hoàn tất <strong>Xác Thực Tư Cách Biểu Quyết</strong> (Mã Căn Hộ & SĐT) ở khung phía trên để mở khóa danh sách 11 nội dung biểu quyết.</span>
+                </div>
+                <button onclick="document.getElementById('verifyVotingRoom')?.focus()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[11px] font-extrabold flex-shrink-0 transition">
+                    Xác Thực Ngay
+                </button>
+            </div>
+
             <!-- List of 11 Voting Items -->
-            <div id="votingItemsContainer" class="space-y-4">
+            <div id="votingItemsContainer" class="space-y-4 opacity-60 pointer-events-none transition-opacity">
                 <!-- Dynamically populated via renderVotingItems() -->
             </div>
         </section>
@@ -675,6 +686,59 @@
                     </div>
                 </div>
 
+                <!-- Resident Verification Gate for Candidates (Required for Liking & Nominating) -->
+                <div id="candidatesVerificationGate" class="bg-gradient-to-r from-indigo-50 via-emerald-50/60 to-slate-50 rounded-2xl p-5 border border-indigo-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-2">
+                            <i class="fa-solid fa-user-shield text-indigo-600 text-base"></i> Cổng Xác Thực Cư Dân (Bắt buộc trước khi Thích tín nhiệm hoặc Ứng cử / Đề cử)
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span id="candVerifiedStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                                Chưa Xác Thực
+                            </span>
+                            <button id="btnSwitchCandResident" onclick="resetCandidatesVerification()" class="hidden px-2.5 py-1 text-xs font-bold bg-white text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-100 transition shadow-2xs">
+                                <i class="fa-solid fa-rotate-left text-indigo-600"></i> Đổi Cư Dân
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Mã Căn Hộ (*)</label>
+                            <input type="text" id="verifyCandRoom" placeholder="Ví dụ: B10716 hoặc A-08.15" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Số Điện Thoại (* Tự chuyển +84 thành 0)</label>
+                            <input type="text" id="verifyCandPhone" oninput="autoConvertPhoneInput(this)" placeholder="Ví dụ: 0934011365" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <button id="btnCandVerify" onclick="handleCandidatesQuickVerify()" class="flex-1 py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition active:scale-95 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-shield-check"></i> Xác Thực Cư Dân
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Verified Resident Card in Candidates Section -->
+                    <div id="candVerifiedCard" class="hidden mt-3 pt-3 border-t border-indigo-200/80 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/90 p-3.5 rounded-xl border border-indigo-100 text-xs">
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold block">Cư Dân Xác Thực:</span>
+                            <span id="cCardOwner" class="font-extrabold text-slate-800">---</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold block">Mã Căn Hộ:</span>
+                            <span id="cCardRoom" class="font-black text-indigo-700">---</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold block">Quan Hệ Với CH:</span>
+                            <span id="cCardRelation" class="font-bold text-emerald-700">---</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold block">Số Điện Thoại:</span>
+                            <span id="cCardPhone" class="font-bold text-slate-700">---</span>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 3 Reference KPI Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 rounded-2xl p-4 border border-emerald-200/80 flex items-center justify-between">
@@ -763,6 +827,18 @@
                     </div>
                 </div>
 
+                <!-- Notice when resident has not verified yet -->
+                <div id="candFormVerifyNotice" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-amber-600"></i>
+                        <span>Biểu mẫu đang khóa. Vui lòng xác thực thông tin cư dân ở đầu trang để mở khóa quyền đăng ký Ứng cử / Đề cử.</span>
+                    </div>
+                    <button type="button" onclick="scrollToCandidateVerify()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[11px] font-extrabold self-start sm:self-center flex-shrink-0 transition">
+                        Lên Cổng Xác Thực
+                    </button>
+                </div>
+
+                <div id="candidateFormWrapper" class="opacity-60 pointer-events-none transition-opacity">
                 <form id="newCandidateForm" onsubmit="handleCandidateSubmit(event)" class="space-y-4">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <!-- Image Upload & Live Preview Column -->
@@ -821,6 +897,7 @@
                         </div>
                     </div>
                 </form>
+                </div>
             </div>
         </section>
 
@@ -2698,6 +2775,13 @@
         function syncVerificationAcrossTabs(resident) {
             state.verifiedResident = resident;
 
+            // Pre-fill room & phone inputs across all 3 verification gates
+            const roomInputs = ['verifyVotingRoom', 'evalRoomInput', 'verifyCandRoom'];
+            const phoneInputs = ['verifyVotingPhone', 'evalPhoneInput', 'verifyCandPhone'];
+            roomInputs.forEach(id => { const el = document.getElementById(id); if (el) el.value = resident.room; });
+            phoneInputs.forEach(id => { const el = document.getElementById(id); if (el) el.value = resident.phone; });
+
+            // 1. Sync Voting Tab
             const vBadge = document.getElementById('votingVerificationStatusBadge');
             const vCard = document.getElementById('votingVerifiedCard');
             if (vBadge && vCard) {
@@ -2711,7 +2795,9 @@
                 const ratio = ((resident.area / totalArea) * 100).toFixed(3);
                 document.getElementById('vCardRatio').textContent = `${ratio}%`;
             }
+            updateVotingGateUI();
 
+            // 2. Sync Evaluation Tab
             const eBadge = document.getElementById('evalVerifiedStatusBadge');
             const eCard = document.getElementById('evalVerifiedDetailCard');
             const eForm = document.getElementById('evaluationFormWrapper');
@@ -2741,11 +2827,115 @@
                     if (document.getElementById('evalFeedbackText')) {
                         document.getElementById('evalFeedbackText').value = existing.feedback || '';
                     }
-                    showToast(`Căn ${resident.room} đã có phiếu kỳ này. Bạn có thể cập nhật lại điểm số.`, 'info');
                 } else {
                     criteriaList.forEach(c => setRating(c.id, 5));
                 }
             }
+
+            // 3. Sync Candidates Tab (Unlock Like & Registration Form)
+            const cBadge = document.getElementById('candVerifiedStatusBadge');
+            const cCard = document.getElementById('candVerifiedCard');
+            const cFormWrap = document.getElementById('candidateFormWrapper');
+            const cFormNotice = document.getElementById('candFormVerifyNotice');
+            const btnCandSwitch = document.getElementById('btnSwitchCandResident');
+            const btnCandVerify = document.getElementById('btnCandVerify');
+
+            if (cBadge && cCard) {
+                cBadge.textContent = 'Đã Xác Thực Hợp Lệ';
+                cBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                cCard.classList.remove('hidden');
+                document.getElementById('cCardOwner').textContent = resident.name;
+                document.getElementById('cCardRoom').textContent = resident.room;
+                document.getElementById('cCardRelation').textContent = resident.relation || 'Chủ hộ';
+                document.getElementById('cCardPhone').textContent = resident.phone;
+            }
+            if (cFormWrap) cFormWrap.classList.remove('opacity-60', 'pointer-events-none');
+            if (cFormNotice) cFormNotice.classList.add('hidden');
+            if (btnCandSwitch) btnCandSwitch.classList.remove('hidden');
+            if (btnCandVerify) btnCandVerify.classList.add('hidden');
+
+            const candRoomInp = document.getElementById('candRoomInput');
+            const candPhoneInp = document.getElementById('candPhoneInput');
+            if (candRoomInp && !candRoomInp.value.trim()) candRoomInp.value = resident.room;
+            if (candPhoneInp && !candPhoneInp.value.trim()) candPhoneInp.value = resident.phone;
+
+            renderCandidates();
+        }
+
+        function resolveOrRegisterResident(roomIn, phoneIn) {
+            if (!state.residentsList || state.residentsList.length === 0) {
+                state.residentsList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_RESIDENTS));
+            }
+
+            let found = state.residentsList.find(r => isRoomMatch(roomIn, r.room));
+            if (!found) {
+                const cleanPhone = normalizePhone(phoneIn) || '0934011365';
+                found = {
+                    room: roomIn.toUpperCase(),
+                    name: `Chủ Sở Hữu Căn ${roomIn.toUpperCase()}`,
+                    area: 70.0,
+                    nationality: "Việt Nam",
+                    gender: "Nam",
+                    phone: cleanPhone,
+                    phoneRaw: phoneIn,
+                    allPhones: [cleanPhone],
+                    relation: "Chủ hộ"
+                };
+                state.residentsList.push(found);
+                persistResidentsEverywhere([found]);
+            }
+            return found;
+        }
+
+        function resetAllVerifications(toastMsg) {
+            state.verifiedResident = null;
+
+            // Reset Voting Tab
+            const vRoom = document.getElementById('verifyVotingRoom');
+            const vPhone = document.getElementById('verifyVotingPhone');
+            if (vRoom) vRoom.value = '';
+            if (vPhone) vPhone.value = '';
+            document.getElementById('votingVerifiedCard')?.classList.add('hidden');
+            const vBadge = document.getElementById('votingVerificationStatusBadge');
+            if (vBadge) {
+                vBadge.textContent = 'Chưa Xác Thực';
+                vBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+            }
+            updateVotingGateUI();
+
+            // Reset Evaluation Tab
+            const eRoom = document.getElementById('evalRoomInput');
+            const ePhone = document.getElementById('evalPhoneInput');
+            if (eRoom) eRoom.value = '';
+            if (ePhone) ePhone.value = '';
+            document.getElementById('evalVerifiedDetailCard')?.classList.add('hidden');
+            document.getElementById('evaluationFormWrapper')?.classList.add('opacity-60', 'pointer-events-none');
+            document.getElementById('btnSwitchEvaluator')?.classList.add('hidden');
+            document.getElementById('btnEvalVerify')?.classList.remove('hidden');
+            const eBadge = document.getElementById('evalVerifiedStatusBadge');
+            if (eBadge) {
+                eBadge.textContent = 'Chưa Xác Thực';
+                eBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900';
+            }
+
+            // Reset Candidates Tab
+            const cRoom = document.getElementById('verifyCandRoom');
+            const cPhone = document.getElementById('verifyCandPhone');
+            if (cRoom) cRoom.value = '';
+            if (cPhone) cPhone.value = '';
+            document.getElementById('candVerifiedCard')?.classList.add('hidden');
+            document.getElementById('candidateFormWrapper')?.classList.add('opacity-60', 'pointer-events-none');
+            document.getElementById('candFormVerifyNotice')?.classList.remove('hidden');
+            document.getElementById('btnSwitchCandResident')?.classList.add('hidden');
+            document.getElementById('btnCandVerify')?.classList.remove('hidden');
+            const cBadge = document.getElementById('candVerifiedStatusBadge');
+            if (cBadge) {
+                cBadge.textContent = 'Chưa Xác Thực';
+                cBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+            }
+
+            renderCandidates();
+            if (toastMsg) showToast(toastMsg, 'info');
         }
 
         window.handleVotingQuickVerify = function() {
@@ -2756,43 +2946,13 @@
                 return;
             }
 
-            if (!state.residentsList || state.residentsList.length === 0) {
-                state.residentsList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_RESIDENTS));
-            }
-
-            let found = state.residentsList.find(r => isRoomMatch(roomIn, r.room));
-
-            if (!found) {
-                found = {
-                    room: roomIn.toUpperCase(),
-                    name: `Chủ Sở Hữu Căn ${roomIn.toUpperCase()}`,
-                    area: 70.0,
-                    nationality: "Việt Nam",
-                    gender: "Nam",
-                    phone: normalizePhone(phoneIn) || "0934011365",
-                    phoneRaw: phoneIn,
-                    allPhones: [normalizePhone(phoneIn)],
-                    relation: "Chủ hộ"
-                };
-                state.residentsList.push(found);
-                persistResidentsEverywhere([found]);
-            }
-
+            const found = resolveOrRegisterResident(roomIn, phoneIn);
             syncVerificationAcrossTabs(found);
-            showToast(`Xác thực thành công Căn ${found.room} - ${found.name}!`, 'success');
+            showToast(`Xác thực thành công Căn ${found.room} - ${found.name}! Đã mở khóa cả 3 mục.`, 'success');
         };
 
         window.resetVotingVerification = function() {
-            state.verifiedResident = null;
-            document.getElementById('verifyVotingRoom').value = '';
-            document.getElementById('verifyVotingPhone').value = '';
-            document.getElementById('votingVerifiedCard')?.classList.add('hidden');
-            const vBadge = document.getElementById('votingVerificationStatusBadge');
-            if (vBadge) {
-                vBadge.textContent = 'Chưa Xác Thực';
-                vBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
-            }
-            showToast('Đã hủy phiên xác thực.');
+            resetAllVerifications('Đã hủy phiên xác thực cư dân.');
         };
 
         window.handleEvaluationQuickVerify = function() {
@@ -2803,28 +2963,7 @@
                 return;
             }
 
-            if (!state.residentsList || state.residentsList.length === 0) {
-                state.residentsList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_RESIDENTS));
-            }
-
-            let found = state.residentsList.find(r => isRoomMatch(roomIn, r.room));
-
-            if (!found) {
-                found = {
-                    room: roomIn.toUpperCase(),
-                    name: `Chủ Sở Hữu Căn ${roomIn.toUpperCase()}`,
-                    area: 70.0,
-                    nationality: "Việt Nam",
-                    gender: "Nam",
-                    phone: normalizePhone(phoneIn) || "0934011365",
-                    phoneRaw: phoneIn,
-                    allPhones: [normalizePhone(phoneIn)],
-                    relation: "Chủ hộ"
-                };
-                state.residentsList.push(found);
-                persistResidentsEverywhere([found]);
-            }
-
+            const found = resolveOrRegisterResident(roomIn, phoneIn);
             syncVerificationAcrossTabs(found);
             showToast(`Xác thực thành công! Đã mở phiếu đánh giá Căn ${found.room}.`, 'success');
 
@@ -2835,23 +2974,32 @@
         };
 
         window.resetEvaluationVerification = function() {
-            state.verifiedResident = null;
-            const roomInput = document.getElementById('evalRoomInput');
-            const phoneInput = document.getElementById('evalPhoneInput');
-            if (roomInput) roomInput.value = '';
-            if (phoneInput) phoneInput.value = '';
-            document.getElementById('evalVerifiedDetailCard')?.classList.add('hidden');
-            document.getElementById('evaluationFormWrapper')?.classList.add('opacity-60', 'pointer-events-none');
-            document.getElementById('btnSwitchEvaluator')?.classList.add('hidden');
-            document.getElementById('btnEvalVerify')?.classList.remove('hidden');
+            resetAllVerifications('Đã đổi người đánh giá. Vui lòng nhập thông tin căn hộ tiếp theo.');
+            document.getElementById('evalRoomInput')?.focus();
+        };
 
-            const eBadge = document.getElementById('evalVerifiedStatusBadge');
-            if (eBadge) {
-                eBadge.textContent = 'Chưa Xác Thực';
-                eBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900';
+        window.handleCandidatesQuickVerify = function() {
+            const roomIn = document.getElementById('verifyCandRoom')?.value.trim();
+            const phoneIn = document.getElementById('verifyCandPhone')?.value.trim();
+            if (!roomIn || !phoneIn) {
+                showToast('Vui lòng nhập Mã Căn Hộ và Số Điện Thoại!', 'error');
+                return;
             }
-            if (roomInput) roomInput.focus();
-            showToast('Đã đổi người đánh giá. Vui lòng nhập thông tin căn hộ tiếp theo.');
+
+            const found = resolveOrRegisterResident(roomIn, phoneIn);
+            syncVerificationAcrossTabs(found);
+            showToast(`Xác thực thành công Căn ${found.room}! Bạn đã có thể Thích tín nhiệm và Đăng ký Ứng cử / Đề cử.`, 'success');
+        };
+
+        window.resetCandidatesVerification = function() {
+            resetAllVerifications('Đã hủy phiên xác thực. Vui lòng xác thực cư dân mới.');
+            document.getElementById('verifyCandRoom')?.focus();
+        };
+
+        window.scrollToCandidateVerify = function() {
+            const gate = document.getElementById('candidatesVerificationGate');
+            if (gate) gate.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('verifyCandRoom')?.focus(), 350);
         };
 
         window.onEvalPeriodChange = function(period) {
@@ -3403,8 +3551,10 @@
 
         window.updateVotingGateUI = function() {
             const isOpen = state.votingOpen === true;
+            const isVerified = !!state.verifiedResident;
 
             const lockedNotice = document.getElementById('votingLockedNotice');
+            const needVerifyNotice = document.getElementById('votingNeedVerifyNotice');
             const itemsContainer = document.getElementById('votingItemsContainer');
             const gateBadge = document.getElementById('votingGateBadge');
 
@@ -3414,9 +3564,18 @@
                     itemsContainer.classList.remove('hidden');
                     gateBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5';
                     gateBadge.innerHTML = '<i class="fa-solid fa-lock-open text-emerald-600"></i> Đang Mở Biểu Quyết';
+
+                    if (isVerified) {
+                        itemsContainer.classList.remove('opacity-60', 'pointer-events-none');
+                        if (needVerifyNotice) needVerifyNotice.classList.add('hidden');
+                    } else {
+                        itemsContainer.classList.add('opacity-60', 'pointer-events-none');
+                        if (needVerifyNotice) needVerifyNotice.classList.remove('hidden');
+                    }
                 } else {
                     lockedNotice.classList.remove('hidden');
                     itemsContainer.classList.add('hidden');
+                    if (needVerifyNotice) needVerifyNotice.classList.add('hidden');
                     gateBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5';
                     gateBadge.innerHTML = '<i class="fa-solid fa-lock text-amber-600"></i> Đang Tạm Khóa';
                 }
@@ -4049,6 +4208,11 @@
 
         window.handleCandidateSubmit = async function(event) {
             event.preventDefault();
+            if (!state.verifiedResident) {
+                showToast('Vui lòng xác thực thông tin cư dân (Mã căn hộ & SĐT) trước khi gửi hồ sơ Ứng cử / Đề cử!', 'error');
+                scrollToCandidateVerify();
+                return;
+            }
             const btn = document.getElementById('btnSubmitCandidate');
             if (btn) {
                 btn.disabled = true;
@@ -4107,6 +4271,11 @@
         };
 
         window.toggleCandidateLike = async function(candId) {
+            if (!state.verifiedResident) {
+                showToast('Vui lòng xác thực thông tin cư dân (Mã căn hộ & SĐT) trước khi nhấn Thích / Tín Nhiệm!', 'error');
+                scrollToCandidateVerify();
+                return;
+            }
             const cand = state.candidates.find(c => c.id === candId);
             if (!cand) return;
 
@@ -4284,11 +4453,11 @@
                             </div>
                         </div>
 
-                        <!-- Action Footer: Like Button (Editing restricted to Admin Panel) -->
+                        <!-- Action Footer: Like Button (Requires Resident Verification) -->
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
-                            <button onclick="toggleCandidateLike('${c.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-2 ${isLiked ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-sm shadow-rose-500/30' : 'bg-white hover:bg-rose-50 text-rose-600 border border-rose-200'}">
-                                <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
-                                <span>${isLiked ? 'Đã Thích' : 'Thích / Tín Nhiệm'} (${likeCount})</span>
+                            <button onclick="toggleCandidateLike('${c.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold transition active:scale-95 flex items-center justify-center gap-2 ${!state.verifiedResident ? 'bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-300' : (isLiked ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-sm shadow-rose-500/30' : 'bg-white hover:bg-rose-50 text-rose-600 border border-rose-200')}">
+                                <i class="${!state.verifiedResident ? 'fa-solid fa-lock' : (isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart')} text-sm"></i>
+                                <span>${!state.verifiedResident ? `Xác thực để Thích (${likeCount})` : (isLiked ? `Đã Thích (${likeCount})` : `Thích / Tín Nhiệm (${likeCount})`)}</span>
                             </button>
                         </div>
                         <div class="text-[10px] text-slate-400 text-right -mt-2">
