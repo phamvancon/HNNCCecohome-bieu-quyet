@@ -1071,9 +1071,9 @@
                         <span id="adminResidentTotalLabel" class="text-xs font-extrabold text-slate-600">Tổng: 0 căn hộ</span>
                     </div>
 
-                    <div class="overflow-x-auto max-h-96 rounded-2xl border border-slate-200">
+                    <div class="overflow-x-auto max-h-[540px] rounded-2xl border border-slate-200">
                         <table class="w-full text-left border-collapse text-xs">
-                            <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase sticky top-0">
+                            <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase sticky top-0 z-10">
                                 <tr>
                                     <th class="py-2.5 px-3 border-b">STT</th>
                                     <th class="py-2.5 px-3 border-b">Mã Căn</th>
@@ -1660,8 +1660,25 @@
                 if (!Array.isArray(list)) return;
                 list.forEach(item => {
                     if (!item || !item.room) return;
-                    const key = canonicalRoomKey(item.room);
-                    map.set(key, item);
+                    const exactKey = stripVietnamese(item.room).toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    if (!exactKey) return;
+                    const existing = map.get(exactKey);
+                    if (!existing) {
+                        map.set(exactKey, item);
+                    } else {
+                        const mergedPhones = Array.from(new Set([
+                            ...(Array.isArray(existing.phones) ? existing.phones : extractPhoneList(existing.phone)),
+                            ...(Array.isArray(item.phones) ? item.phones : extractPhoneList(item.phone))
+                        ].filter(Boolean)));
+                        map.set(exactKey, {
+                            ...existing,
+                            ...item,
+                            owner: item.owner || existing.owner,
+                            phone: mergedPhones[0] || item.phone || existing.phone || '',
+                            phones: mergedPhones,
+                            area: Number(item.area) > 0 ? Number(item.area) : (Number(existing.area) || 70.0)
+                        });
+                    }
                 });
             });
             return Array.from(map.values());
@@ -3311,7 +3328,7 @@
             renderAdminQAList();
             updateAdminOverviewKPIs();
             await scheduleOnlineSync('qa_reply_updated', true);
-            showToast('Đã lưu & đồng bộ online phản hồi của BQT!', 'success');
+            showToast('Đã lưu phản hồi BQT và đồng bộ online!', 'success');
         };
 
         window.deleteAdminQA = async function(qaId) {
@@ -3323,10 +3340,10 @@
             renderAdminQAList();
             updateAdminOverviewKPIs();
             await scheduleOnlineSync('qa_deleted', true);
-            showToast('Đã xóa câu hỏi & đồng bộ online!', 'info');
+            showToast('Đã xóa câu hỏi và đồng bộ online!', 'info');
         };
 
-        // Smart 7-Column Excel Resident Importer
+        // Smart 7-Column Excel Resident Importer (Supports Full Multi-Sheet & Unlimited Rows)
         window.handleResidentExcelUpload = function(input) {
             const file = input?.files?.[0];
             if (!file) return;
@@ -3338,44 +3355,59 @@
             reader.onload = async (e) => {
                 try {
                     const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                    // Pick best sheet automatically
-                    let sheetName = wb.SheetNames.find(n => /check|danh|cu dan|chu so huu|can ho/i.test(stripVietnamese(n))) || wb.SheetNames[0];
-                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
 
-                    let headerIdx = 0;
-                    for (let i = 0; i < Math.min(15, rows.length); i++) {
-                        const joined = rows[i].map(c => stripVietnamese(c)).join(' ');
-                        if (joined.includes('can ho') || joined.includes('ma can') || joined.includes('chu so huu')) {
-                            headerIdx = i;
-                            break;
+                    const parseSheetRows = (sheetName) => {
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+                        if (!rows || rows.length === 0) return [];
+
+                        let headerIdx = -1;
+                        for (let i = 0; i < Math.min(20, rows.length); i++) {
+                            const joined = rows[i].map(c => stripVietnamese(c)).join(' ');
+                            if (joined.includes('can ho') || joined.includes('ma can') || joined.includes('chu so huu') || joined.includes('so phong')) {
+                                headerIdx = i;
+                                break;
+                            }
                         }
-                    }
 
-                    const header = (rows[headerIdx] || []).map(h => stripVietnamese(h));
-                    const idxRoom = header.findIndex(h => h.includes('ma can') || h.includes('can ho') || h === 'phong');
-                    const idxOwner = header.findIndex(h => h.includes('chu so huu') || h.includes('ho ten') || h.includes('ten'));
-                    const idxPhone = header.findIndex(h => h.includes('dien thoai') || h.includes('sdt') || h.includes('phone') || h.includes('lien he'));
-                    const idxArea = header.findIndex(h => h.includes('dien tich') || h.includes('m2'));
+                        const effectiveHeaderIdx = headerIdx >= 0 ? headerIdx : 0;
+                        const header = (rows[effectiveHeaderIdx] || []).map(h => stripVietnamese(h));
+                        const idxRoom = header.findIndex(h => h.includes('ma can') || h.includes('can ho') || h.includes('so phong') || h === 'phong');
+                        const idxOwner = header.findIndex(h => h.includes('chu so huu') || h.includes('ho ten') || h.includes('ho va ten') || h.includes('ten'));
+                        const idxPhone = header.findIndex(h => h.includes('dien thoai') || h.includes('sdt') || h.includes('phone') || h.includes('lien he'));
+                        const idxArea = header.findIndex(h => h.includes('dien tich') || h.includes('m2'));
 
-                    const parsed = [];
-                    for (let i = headerIdx + 1; i < rows.length; i++) {
-                        const r = rows[i];
-                        if (!r || r.length === 0) continue;
-                        const roomRaw = String(r[idxRoom >= 0 ? idxRoom : 1] || '').trim().toUpperCase();
-                        if (!roomRaw || roomRaw.length < 2) continue;
-                        const owner = String(r[idxOwner >= 0 ? idxOwner : 2] || `Chủ Sở Hữu ${roomRaw}`).trim();
-                        const phones = extractPhoneList(r[idxPhone >= 0 ? idxPhone : 3]);
-                        const area = parseFloat(String(r[idxArea >= 0 ? idxArea : 4] || '70').replace(',', '.')) || 70.0;
-                        parsed.push({ room: roomRaw, owner, phone: phones[0] || '', phones, area });
-                    }
+                        const list = [];
+                        for (let i = effectiveHeaderIdx + 1; i < rows.length; i++) {
+                            const r = rows[i];
+                            if (!r || r.length === 0) continue;
+                            const roomRaw = String(r[idxRoom >= 0 ? idxRoom : 1] || '').trim().toUpperCase();
+                            const normRoom = stripVietnamese(roomRaw);
+                            if (!roomRaw || roomRaw.length < 2) continue;
+                            if (/^(tong|tong cong|cong|ghi chu|stt|ma can|can ho)$/.test(normRoom)) continue;
 
-                    if (parsed.length === 0) {
+                            const owner = String(r[idxOwner >= 0 ? idxOwner : 2] || `Chủ Sở Hữu ${roomRaw}`).trim();
+                            const phones = extractPhoneList(r[idxPhone >= 0 ? idxPhone : 3]);
+                            const area = parseFloat(String(r[idxArea >= 0 ? idxArea : 4] || '70').replace(',', '.')) || 70.0;
+                            list.push({ room: roomRaw, owner, phone: phones[0] || '', phones, area });
+                        }
+                        return list;
+                    };
+
+                    // Scan all sheets so both single-sheet and multi-block workbooks capture 100% of apartments
+                    const allParsed = [];
+                    wb.SheetNames.forEach(name => {
+                        const sheetItems = parseSheetRows(name);
+                        if (sheetItems.length > 0) allParsed.push(...sheetItems);
+                    });
+
+                    const deduplicated = mergeResidentLists(allParsed);
+                    if (deduplicated.length === 0) {
                         showToast('Không đọc được dữ liệu căn hộ hợp lệ trong file Excel!', 'error');
                         return;
                     }
 
-                    state.residentsList = mergeResidentLists(state.residentsList, parsed);
-                    state.attendance.totalUnits = Math.max(state.attendance.totalUnits || 0, state.residentsList.length);
+                    state.residentsList = deduplicated;
+                    state.attendance.totalUnits = deduplicated.length;
                     safeLocalStorageSet(RESIDENT_LS_KEY, state.residentsList);
                     safeLocalStorageSet('ecohome_attendance', state.attendance);
                     saveToIndexedDB('residentStore', 'residents_list', state.residentsList).catch(() => {});
@@ -3384,7 +3416,7 @@
                     updateAttendanceHeaderUI();
                     updateAdminOverviewKPIs();
                     await scheduleOnlineSync('residents_excel_imported', true);
-                    showToast(`Đã nạp thành công ${parsed.length} căn hộ và đồng bộ online!`, 'success');
+                    showToast(`Đã nạp đầy đủ ${deduplicated.length} căn hộ và đồng bộ online!`, 'success');
                 } catch (err) {
                     showToast('Lỗi khi đọc file Excel. Vui lòng kiểm tra lại định dạng tệp!', 'error');
                 } finally {
@@ -3399,11 +3431,11 @@
             const label = document.getElementById('adminResidentTotalLabel');
             const q = stripVietnamese(document.getElementById('adminResidentSearch')?.value || '');
             const list = q
-                ? state.residentsList.filter(r => stripVietnamese(`${r.room} ${r.owner} ${r.phone}`).includes(q))
+                ? state.residentsList.filter(r => stripVietnamese(`${r.room} ${r.owner} ${r.phone} ${(r.phones || []).join(' ')}`).includes(q))
                 : state.residentsList;
-            if (label) label.textContent = `Hiển thị ${list.length} / ${state.residentsList.length} căn hộ`;
+            if (label) label.textContent = `Hiển thị đủ ${list.length} / ${state.residentsList.length} căn hộ`;
             if (!tbody) return;
-            tbody.innerHTML = list.slice(0, 200).map((r, i) => `
+            tbody.innerHTML = list.map((r, i) => `
                 <tr class="hover:bg-slate-50">
                     <td class="py-2 px-3 text-slate-400">${i + 1}</td>
                     <td class="py-2 px-3 font-black text-slate-900">${escapeHtml(r.room)}</td>
